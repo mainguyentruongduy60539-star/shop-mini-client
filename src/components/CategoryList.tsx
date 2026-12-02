@@ -1,20 +1,39 @@
 import type { Product } from "../data/products";
+import { getCategories, groupByCategory } from "../utils/product";
 
 type Props = {
   items: Product[];
+  selectedCategory: string;
+  onSelectCategory: (category: string) => void;
 };
 
-export default function CategoryList({ items }: Props) {
-  const categories = [...new Set(items.map((p) => p.category))];
+export default function CategoryList({
+  items,
+  selectedCategory,
+  onSelectCategory,
+}: Props) {
+  const categories = getCategories(items);
+  const counts = groupByCategory(items);
 
   return (
     <section className="container category-section">
       <div className="category-list">
-        <span className="category-badge active">Tất cả</span>
+        <button
+          type="button"
+          className={`category-badge ${selectedCategory === "" ? "active" : ""}`}
+          onClick={() => onSelectCategory("")}
+        >
+          Tất cả ({items.length})
+        </button>
         {categories.map((cat) => (
-          <span key={cat} className="category-badge">
-            {cat}
-          </span>
+          <button
+            key={cat}
+            type="button"
+            className={`category-badge ${selectedCategory === cat ? "active" : ""}`}
+            onClick={() => onSelectCategory(cat)}
+          >
+            {cat} ({counts[cat] ?? 0})
+          </button>
         ))}
       </div>
     </section>
