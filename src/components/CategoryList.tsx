@@ -1,39 +1,33 @@
+import { Link } from "react-router";
 import type { Product } from "../data/products";
 import { getCategories, groupByCategory } from "../utils/product";
 
 type Props = {
   items: Product[];
-  selectedCategory: string;
-  onSelectCategory: (category: string) => void;
+  selectedCategory?: string;
 };
 
-export default function CategoryList({
-  items,
-  selectedCategory,
-  onSelectCategory,
-}: Props) {
+export default function CategoryList({ items, selectedCategory = "" }: Props) {
   const categories = getCategories(items);
   const counts = groupByCategory(items);
 
   return (
     <section className="container category-section">
       <div className="category-list">
-        <button
-          type="button"
+        <Link
+          to="/"
           className={`category-badge ${selectedCategory === "" ? "active" : ""}`}
-          onClick={() => onSelectCategory("")}
         >
           Tất cả ({items.length})
-        </button>
+        </Link>
         {categories.map((cat) => (
-          <button
+          <Link
             key={cat}
-            type="button"
+            to={`/category/${encodeURIComponent(cat)}`}
             className={`category-badge ${selectedCategory === cat ? "active" : ""}`}
-            onClick={() => onSelectCategory(cat)}
           >
             {cat} ({counts[cat] ?? 0})
-          </button>
+          </Link>
         ))}
       </div>
     </section>

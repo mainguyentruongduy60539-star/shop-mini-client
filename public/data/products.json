@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "Nike Mercurial Vapor 15 Academy TF",
+    "price": 1850000,
+    "image": "/images/nike-zoom-mercurial-vapor-15-academy-tf.jpg",
+    "category": "Đinh TF (Cỏ nhân tạo)",
+    "stock": 10,
+    "description": "Trang bị bộ đệm Air Zoom đàn hồi ở gót kết hợp upper NikeSkin mềm mại, hỗ trợ bứt tốc và kiểm soát bóng linh hoạt trên mặt sân cỏ nhân tạo."
+  },
+  {
+    "id": 2,
+    "name": "Adidas Predator Accuracy.3 TF",
+    "price": 1690000,
+    "image": "/images/Adidas Predator Accuracy.3 TF.jpg",
+    "category": "Đinh TF (Cỏ nhân tạo)",
+    "stock": 6,
+    "description": "Thiết kế vân nổi High Definition Texture tăng độ xoáy và độ chính xác trong từng cú sút, cổ thun co giãn ôm chắc cổ chân."
+  },
+  {
+    "id": 3,
+    "name": "Mizuno Morelia Neo IV Pro AS",
+    "price": 2450000,
+    "image": "/images/Mizuno Morelia Neo IV Pro AS.jpg",
+    "category": "Đinh TF (Cỏ nhân tạo)",
+    "stock": 0,
+    "description": "Mũi giày da Kangaroo (K-Leather) cao cấp siêu mềm, form giày phù hợp bàn chân bè người Việt cùng đế chữ L bám sân tuyệt vời."
+  },
+  {
+    "id": 4,
+    "name": "Puma Future Ultimate FG/AG",
+    "price": 3200000,
+    "image": "/images/Puma Future Ultimate AG.jpg",
+    "category": "Đinh FG (Cỏ tự nhiên)",
+    "stock": 4,
+    "description": "Upper FUZIONFIT360 kết hợp dải PWRTAPE khóa chắc mu bàn chân, đế Dynamic Motion System nhẹ và ổn định cho sân cỏ tự nhiên."
+  },
+  {
+    "id": 5,
+    "name": "Kamito TA11 TF (Tuấn Anh)",
+    "price": 590000,
+    "image": "/images/Kamito TA11 TF (Tuấn Anh).jpg",
+    "category": "Đinh TF (Cỏ nhân tạo)",
+    "stock": 18,
+    "description": "Phiên bản hợp tác cùng tiền vệ Nguyễn Tuấn Anh, da tổng hợp KA-FIBER êm nhẹ, giá mềm và bền bỉ cho anh em đá phủi hằng tuần."
+  },
+  {
+    "id": 6,
+    "name": "Joma Top Flex Rebound IC",
+    "price": 1450000,
+    "image": "/images/Joma Top Flex Rebound IC.jpg",
+    "category": "Đinh IC (Futsal)",
+    "stock": 9,
+    "description": "Giày futsal da tự nhiên cực dẻo dai kết hợp đệm Reactive Ball hấp thụ chấn động, bảo vệ khớp gối tối ưu trên sân sàn gỗ và xi măng."
+  },
+  {
+    "id": 7,
+    "name": "Nike Phantom GX Elite FG",
+    "price": 3650000,
+    "image": "/images/Nike Phantom GX Elite FG.jpg",
+    "category": "Đinh FG (Cỏ tự nhiên)",
+    "stock": 5,
+    "description": "Công nghệ sợi dệt Gripknit tạo độ bám bóng vượt trội cả trong điều kiện trời mưa, đế Tri-Star hỗ trợ xoay trở nhanh trong không gian hẹp."
+  },
+  {
+    "id": 8,
+    "name": "Desporte Campinas JP6 IC",
+    "price": 2150000,
+    "image": "/images/Desporte Campinas JP6 IC.jpg",
+    "category": "Đinh IC (Futsal)",
+    "stock": 7,
+    "description": "Mẫu giày futsal huyền thoại từ Nhật Bản với da Kangaroo thật, cảm giác bóng chân thật và đế cao su non bám sàn cực chắc."
+  }
+]

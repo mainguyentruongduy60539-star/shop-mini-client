@@ -1,4 +1,10 @@
 export default function Banner() {
+  const scrollToProducts = () => {
+    document
+      .getElementById("featured-products")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <section className="container">
       <div className="banner">
@@ -8,7 +14,13 @@ export default function Banner() {
           Săn ngay các mẫu giày đá banh chính hãng Nike, Adidas, Mizuno, Kamito
           với đầy đủ đinh TF, FG và IC tại DuySport Store.
         </p>
-        <button className="btn banner-btn">Mua ngay</button>
+        <button
+          type="button"
+          className="btn banner-btn"
+          onClick={scrollToProducts}
+        >
+          Mua ngay
+        </button>
       </div>
     </section>
   );
