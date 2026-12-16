@@ -1,86 +1,108 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import Banner from "../components/Banner";
-import CategoryList from "../components/CategoryList";
 import SearchBar from "../components/SearchBar";
 import ProductList from "../components/ProductList";
-import type { Product } from "../data/products";
-import { getProducts } from "../services/productService";
-import { filterProducts, getCategories } from "../utils/product";
-import type { SortOrder } from "../utils/product";
+import Pagination from "../components/Pagination";
+import type { Category, ProductPage, ProductSort } from "../types/api";
+import { getCategories, getProducts } from "../services/productService";
+import { getErrorMessage } from "../services/api";
 
 export default function HomePage() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [data, setData] = useState<ProductPage | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [keyword, setKeyword] = useState("");
-  const [category, setCategory] = useState("");
-  const [sort, setSort] = useState<SortOrder | "">("");
-  const [inStockOnly, setInStockOnly] = useState(false);
+  const [keyword, setKeyword] = useState(searchParams.get("keyword") || "");
+  const [categoryId, setCategoryId] = useState(
+    searchParams.get("categoryId") || ""
+  );
+  const [sort, setSort] = useState<ProductSort>(
+    (searchParams.get("sort") as ProductSort) || "newest"
+  );
+  const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
 
-  // Gọi dữ liệu một lần khi trang được hiển thị (mảng phụ thuộc rỗng)
   useEffect(() => {
-    getProducts()
-      .then((data) => setProducts(data))
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setLoading(false));
+    getCategories()
+      .then(setCategories)
+      .catch(() => setCategories([]));
   }, []);
 
-  if (loading) {
-    return <p className="container status">Đang tải sản phẩm...</p>;
-  }
-  if (error) {
-    return <p className="container status error">{error}</p>;
-  }
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    const timer = setTimeout(() => {
+      const nextParams: Record<string, string> = {};
+      if (keyword.trim()) nextParams.keyword = keyword.trim();
+      if (categoryId) nextParams.categoryId = categoryId;
+      if (sort !== "newest") nextParams.sort = sort;
+      if (page > 1) nextParams.page = String(page);
+      setSearchParams(nextParams, { replace: true });
 
-  const visible = filterProducts(products, {
-    keyword,
-    category: category || undefined,
-    sort: sort || undefined,
-  }).filter((p) => !inStockOnly || p.stock > 0);
+      getProducts({
+        keyword: keyword.trim() || undefined,
+        categoryId: categoryId ? Number(categoryId) : undefined,
+        sort,
+        page,
+        limit: 8,
+      })
+        .then((res) => {
+          if (!active) return;
+          setData(res);
+          setError("");
+        })
+        .catch((err) => {
+          if (!active) return;
+          setError(getErrorMessage(err));
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }, 400);
 
-  const isFiltering = Boolean(keyword.trim() || category || sort || inStockOnly);
-  const budgetShoes = filterProducts(products, {
-    maxPrice: 2000000,
-    sort: "asc",
-  });
-  const tfShoes = filterProducts(products, {
-    category: "Đinh TF (Cỏ nhân tạo)",
-  });
-  const lowStockShoes = products.filter((p) => p.stock >= 1 && p.stock <= 5);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [keyword, categoryId, sort, page, setSearchParams]);
+
+  const changeFilter = (fn: () => void) => {
+    fn();
+    setPage(1);
+  };
 
   return (
     <>
       <Banner />
-      <CategoryList items={products} />
       <SearchBar
         keyword={keyword}
-        category={category}
+        categoryId={categoryId}
         sort={sort}
-        inStockOnly={inStockOnly}
-        categories={getCategories(products)}
-        onKeywordChange={setKeyword}
-        onCategoryChange={setCategory}
-        onSortChange={setSort}
-        onInStockChange={setInStockOnly}
+        categories={categories}
+        onKeywordChange={(v) => changeFilter(() => setKeyword(v))}
+        onCategoryChange={(v) => changeFilter(() => setCategoryId(v))}
+        onSortChange={(v) => changeFilter(() => setSort(v))}
       />
-      <ProductList
-        id="featured-products"
-        title={isFiltering ? "Kết quả tìm kiếm" : "Giày đá banh nổi bật"}
-        items={visible}
-      />
-      {!isFiltering && (
-        <>
+      {error && <p className="container status error">{error}</p>}
+      {loading && !data && (
+        <p className="container status">Đang tải sản phẩm...</p>
+      )}
+      {data && (
+        <div className={loading ? "loading-fade" : ""}>
           <ProductList
-            title="Giày giá dưới 2.000.000 đ"
-            items={budgetShoes}
+            id="featured-products"
+            title="Sản phẩm"
+            items={data.items}
           />
-          <ProductList
-            title="Giày sân cỏ nhân tạo (Đinh TF)"
-            items={tfShoes}
+          <Pagination
+            page={data.page}
+            totalPages={data.totalPages}
+            onChange={setPage}
           />
-          <ProductList title="Sản phẩm sắp hết hàng" items={lowStockShoes} />
-        </>
+        </div>
       )}
     </>
   );

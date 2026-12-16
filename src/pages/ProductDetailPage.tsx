@@ -1,56 +1,54 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import ProductList from "../components/ProductList";
+import { Link, useParams } from "react-router";
 import type { Product } from "../data/products";
 import { getProductById, getProducts } from "../services/productService";
-import { formatPrice } from "../utils/format";
+import { getErrorMessage } from "../services/api";
 import { useCart } from "../hooks/useCart";
-
-type DetailState = {
-  fetchedId?: string;
-  product?: Product;
-  related: Product[];
-  error: string;
-};
+import { formatPrice } from "../utils/format";
+import ProductList from "../components/ProductList";
 
 export default function ProductDetailPage() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { add } = useCart();
 
-  const [detail, setDetail] = useState<DetailState>({
-    fetchedId: undefined,
-    product: undefined,
-    related: [],
-    error: "",
-  });
-  const [quantity, setQuantity] = useState(1);
+  const [product, setProduct] = useState<Product | null>(null);
+  const [related, setRelated] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [qty, setQty] = useState(1);
 
-  // Chạy lại mỗi khi id trên URL thay đổi
   useEffect(() => {
     let active = true;
-    const productId = Number(id);
+    setLoading(true);
+    setQty(1);
+    setError("");
+    setRelated([]);
 
-    Promise.all([getProductById(productId), getProducts()])
-      .then(([found, all]) => {
+    getProductById(Number(id))
+      .then((p) => {
         if (!active) return;
-        const related = found
-          ? all
-              .filter((p) => p.category === found.category && p.id !== found.id)
-              .slice(0, 3)
-          : [];
-        setDetail({ fetchedId: id, product: found, related, error: "" });
-        setQuantity(1);
-      })
-      .catch((err: Error) => {
-        if (active) {
-          setDetail({
-            fetchedId: id,
-            product: undefined,
-            related: [],
-            error: err.message,
-          });
+        setProduct(p);
+        setError("");
+        if (p.categoryId) {
+          getProducts({ categoryId: p.categoryId, limit: 4 })
+            .then((res) => {
+              if (active) {
+                setRelated(res.items.filter((item) => item.id !== p.id));
+              }
+            })
+            .catch(() => {
+              if (active) setRelated([]);
+            });
         }
+      })
+      .catch((err) => {
+        if (!active) return;
+        setProduct(null);
+        setRelated([]);
+        setError(getErrorMessage(err));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
 
     return () => {
@@ -58,31 +56,20 @@ export default function ProductDetailPage() {
     };
   }, [id]);
 
-  const loading = detail.fetchedId !== id;
-  const { product, related, error } = detail;
-
   if (loading) {
-    return <p className="container status">Đang tải...</p>;
+    return <p className="container status">Đang tải chi tiết sản phẩm...</p>;
   }
-  if (error) {
-    return <p className="container status error">{error}</p>;
-  }
-  if (!product) {
+
+  if (error || !product) {
     return (
       <div className="container status">
-        <p>Không tìm thấy sản phẩm.</p>
+        <p className="error">{error || "Không tìm thấy sản phẩm"}</p>
         <Link to="/" className="back-link">
           ← Về trang chủ
         </Link>
       </div>
     );
   }
-
-  const handleBuy = () => {
-    const safeQuantity = Math.max(1, Math.min(product.stock, quantity || 1));
-    add(product, safeQuantity);
-    navigate("/cart");
-  };
 
   return (
     <>
@@ -93,15 +80,13 @@ export default function ProductDetailPage() {
 
         <div className="detail">
           <div className="detail-image-box">
-            <img src={product.image} alt={product.name} />
+            <img
+              src={product.image || "https://placehold.co/400x300?text=ShopMini"}
+              alt={product.name}
+            />
           </div>
           <div className="detail-info">
-            <Link
-              to={`/category/${encodeURIComponent(product.category)}`}
-              className="product-category category-link"
-            >
-              {product.category}
-            </Link>
+            <span className="product-category">{product.category}</span>
             <h1>{product.name}</h1>
             <p className="product-price detail-price">
               {formatPrice(product.price)}
@@ -112,21 +97,30 @@ export default function ProductDetailPage() {
             <p className="detail-stock">
               Còn lại: <strong>{product.stock}</strong> sản phẩm
             </p>
+
             {product.stock > 0 ? (
               <div className="detail-actions">
-                <input
-                  type="number"
-                  min={1}
-                  max={product.stock}
-                  value={quantity}
-                  onChange={(e) => {
-                    const val = Number(e.target.value);
-                    if (Number.isNaN(val)) return;
-                    setQuantity(Math.max(1, Math.min(product.stock, val)));
-                  }}
-                />
-                <button type="button" className="btn" onClick={handleBuy}>
-                  Mua ngay
+                <div className="qty">
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  >
+                    -
+                  </button>
+                  <span>{qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.min(product.stock, q + 1))}
+                  >
+                    +
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => add(product, qty)}
+                >
+                  Thêm vào giỏ
                 </button>
               </div>
             ) : (
@@ -139,7 +133,7 @@ export default function ProductDetailPage() {
       </div>
 
       {related.length > 0 && (
-        <ProductList title="Sản phẩm tương tự" items={related} />
+        <ProductList title="Sản phẩm cùng danh mục" items={related} />
       )}
     </>
   );

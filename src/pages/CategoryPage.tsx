@@ -4,6 +4,7 @@ import CategoryList from "../components/CategoryList";
 import ProductList from "../components/ProductList";
 import type { Product } from "../data/products";
 import { getProducts } from "../services/productService";
+import { getErrorMessage } from "../services/api";
 
 export default function CategoryPage() {
   const { name } = useParams();
@@ -14,9 +15,9 @@ export default function CategoryPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getProducts()
-      .then((data) => setProducts(data))
-      .catch((err: Error) => setError(err.message))
+    getProducts({ limit: 50 })
+      .then((data) => setProducts(data.items))
+      .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, []);
 

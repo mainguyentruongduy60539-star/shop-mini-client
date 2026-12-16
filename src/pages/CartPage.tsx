@@ -38,7 +38,10 @@ export default function CartPage() {
                   <div className="cart-product-cell">
                     <Link to={`/products/${product.id}`}>
                       <img
-                        src={product.image}
+                        src={
+                          product.image ||
+                          "https://placehold.co/400x300?text=ShopMini"
+                        }
                         alt={product.name}
                         className="cart-item-img"
                       />
@@ -105,9 +108,9 @@ export default function CartPage() {
           >
             Xóa hết
           </button>
-          <button type="button" className="btn" disabled>
-            Đặt hàng (buổi 7)
-          </button>
+          <Link to="/checkout" className="btn">
+            Đặt hàng
+          </Link>
         </div>
       </div>
     </div>
